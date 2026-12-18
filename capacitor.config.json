@@ -1,0 +1,6 @@
+{
+  "appId": "com.samstechhouse.maitredesmots",
+  "appName": "Maître des Mots",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

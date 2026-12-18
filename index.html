@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maître des Mots</title>
+<style>
+:root{--ink:#15101f;--plum:#241a38;--plum2:#3a2a5c;--ivory:#f3e9d2;--saf:#ffb703;--jade:#2ec4a6;--coral:#ff5d73;--sky:#7aa2ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--ink);color:#f3efe4;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% -10%,#41306b,var(--ink) 65%) fixed}
+.screen{position:fixed;inset:0;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow-y:auto}
+.hidden{display:none!important}
+h1{font-weight:800;font-size:1.8rem;line-height:1.1;margin:10px 0 6px;text-align:center;color:var(--saf)}
+.s{margin:0 0 14px;opacity:.75;text-align:center;font-size:.9rem}
+.gold{color:var(--saf);font-weight:700}
+button{font:inherit;border:0;border-bottom:3px solid #0006;border-radius:12px;padding:13px;background:var(--plum2);color:#f3efe4;width:100%;margin:4px 0;cursor:pointer}
+button:active{transform:translateY(2px);border-bottom-width:1px}button:disabled{opacity:.35}
+button.pri{background:var(--saf);color:var(--ink);font-weight:800;border-bottom-color:#a47500}
+button.alt{background:transparent;border:1px solid #ffffff44}
+button.big{font-size:1.25rem;padding:18px}button.big small{display:block;font-size:.74rem;font-weight:400;opacity:.8}
+.row{display:flex;gap:8px}.back{width:auto;align-self:flex-start;padding:8px 14px;margin:0 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{background:var(--saf);color:var(--ink);padding:6px 14px;border-radius:20px;font-weight:800;font-size:.9rem;white-space:nowrap}
+textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff44;background:#0b0813;color:#f3efe4;margin:8px 0;-webkit-user-select:text;user-select:text}
+details{background:#ffffff10;border:1px solid #ffffff1c;border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:800;cursor:pointer}
+details ul,details p{font-size:.9rem;line-height:1.5}a{color:var(--saf)}
+.sig{text-align:center;font-weight:800;letter-spacing:.04em;color:var(--saf);margin:10px 0 4px;font-size:.9rem}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:100;background:#0b0b0b;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity .6s}
+#splash .b1,#splash .b2{position:absolute;width:170%;left:-35%;height:22%;transform:rotate(-16deg)}
+#splash .b1{top:12%;background:#ffd400}#splash .b2{bottom:10%;background:#e10600}
+.plate{position:relative;background:#0b0b0b;border:4px solid #ffd400;border-radius:22px;padding:26px 34px;text-align:center;box-shadow:10px 10px 0 #e10600;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+.plate svg{width:84px;display:block;margin:0 auto 10px}
+.plate .name{font:900 2rem/1.05 system-ui,sans-serif;color:#ffd400;letter-spacing:.04em}.plate b{color:#fff}
+.plate .tag{margin-top:10px;color:#e10600;font-weight:700;letter-spacing:.3em;font-size:.72rem}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#loading-status{position:relative;margin-top:22px;font-size:.9rem;color:var(--saf);font-weight:700;text-align:center;padding:0 20px}
+#btn-start{position:relative;width:80%;max-width:320px;margin-top:14px;display:none}
+
+/* menu */
+.logo{display:flex;justify-content:center;gap:6px;margin:34px 0 6px}
+.logo i{width:48px;height:48px;border-radius:50%;background:var(--ivory);color:var(--ink);font:800 1.5rem/48px Georgia,serif;font-style:normal;text-align:center;box-shadow:0 4px 0 #000a}
+.logo i:nth-child(2n){background:var(--saf)}
+.title{text-align:center;font:italic 800 2.1rem Georgia,serif;color:var(--ivory);margin:6px 0 0;line-height:1.05}
+.rank{text-align:center;color:var(--jade);font-weight:800;letter-spacing:.06em;margin:8px 0 22px}
+.cases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.case-box{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;cursor:pointer}
+.case-box.locked{opacity:.3;cursor:not-allowed}.case-box.current{border-color:var(--saf);box-shadow:0 0 12px #ffb70377}
+.case-box.done{background:#2ec4a622;border-color:#2ec4a677}
+.pager{display:flex;align-items:center;gap:8px}.pager button{width:48px}.pager span{flex:1;text-align:center}
+
+/* jeu */
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;opacity:.9;margin:6px 2px}
+#words{flex:1;min-height:70px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-content:center;padding:6px 0}
+.w{display:flex;gap:3px}
+.wt{width:26px;height:26px;border-radius:6px;background:#ffffff14;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+.w.fnd .wt{background:var(--jade);border-color:var(--jade);color:var(--ink)}
+.wt.hint{background:#7aa2ff33;border-color:var(--sky);color:var(--sky)}
+#cur{height:48px;display:flex;justify-content:center;align-items:center;gap:4px;margin:4px 0}
+#cur .ct{min-width:34px;height:40px;padding:0 6px;border-radius:9px;background:var(--saf);color:var(--ink);font:800 1.4rem/40px Georgia,serif;text-align:center}
+#cur.ok .ct{background:var(--jade)}#cur.bad .ct{background:var(--coral);color:#fff}#cur.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.wheel{position:relative;width:min(80vw,300px);aspect-ratio:1;margin:6px auto;border-radius:50%;background:radial-gradient(circle,var(--plum2),var(--plum));box-shadow:inset 0 0 0 3px #ffffff18,0 8px 24px #0008;touch-action:none;flex:none}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ltr{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ivory);color:var(--ink);font:800 1.6rem Georgia,serif;pointer-events:none;box-shadow:0 3px 0 #000a;transition:transform .08s}
+.ltr.on{background:var(--saf);transform:scale(1.12)}
+.shuf{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;padding:0;margin:0;font-size:1.3rem;background:#ffffff14;border:1px solid #ffffff33}
+.tools{display:flex;gap:8px;margin-top:6px}.tools button{margin:0}
+#end-modal,#ask-modal{position:fixed;inset:0;background:#000c;display:flex;justify-content:center;align-items:center;z-index:200;padding:20px}
+.end{background:#2a1f45;padding:24px;border-radius:18px;text-align:center;width:100%;max-width:340px;border:2px solid var(--saf)}
+.end-title{font-size:1.7rem;font-weight:800;color:var(--jade);margin:0 0 8px}
+.end-stats{opacity:.9;margin-bottom:16px;line-height:1.5}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:#000d;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700;text-align:center;z-index:300;max-width:90%}
+</style></head><body>
+
+<div id="splash"><div class="b1"></div><div class="b2"></div>
+ <div class="plate"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#ffd400" stroke="#e10600" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#0b0b0b"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg>
+ <div class="name">SAM’S<br><b>TECH HOUSE</b></div><div class="tag">PRÉSENTE</div></div>
+ <div id="loading-status">Chargement du dictionnaire…</div>
+ <button id="btn-start" class="pri" onclick="startApp()">▶ JOUER</button></div>
+
+<div id="menu-screen" class="screen hidden">
+ <div class="top"><span></span><div class="badge">🪙 <span id="menu-coins">0</span></div></div>
+ <div class="logo" id="logo"></div>
+ <p class="title">Maître des Mots</p>
+ <p class="rank" id="rank"></p>
+ <button class="pri big" id="btn-play" onclick="playCurrent()"></button>
+ <div class="row"><button onclick="openLevels()">🗂️ Niveaux</button><button onclick="show('help')">❓ Aide</button></div>
+ <button class="alt" id="b-sfx" onclick="toggleSfx()"></button>
+ <p class="s" style="margin-top:auto;padding-top:18px;font-size:.78rem"><a href="conditions.html">Conditions d’utilisation</a> · <a href="confidentialite.html">Confidentialité</a></p>
+ <p class="sig">by Sam's_Tech_House🔥</p></div>
+
+<div id="levels-screen" class="screen hidden">
+ <button class="alt back" onclick="showMenu()">← Retour</button><h1>Niveaux</h1>
+ <div class="pager"><button class="alt" onclick="openLevels(PAGE-1)">◀</button><span id="page-label"></span><button class="alt" onclick="openLevels(PAGE+1)">▶</button></div>
+ <div class="cases" id="levels-container"></div></div>
+
+<div id="game-screen" class="screen hidden">
+ <div class="top"><button class="alt back" style="margin:0" onclick="quitGame()">←</button><b class="gold" id="game-title"></b><div class="badge">🪙 <span id="gm">0</span></div></div>
+ <div class="hud"><span id="g-rank"></span><span id="g-count"></span></div>
+ <div id="words"></div>
+ <div id="cur"></div>
+ <div class="wheel" id="wheel"><svg id="lines"><polyline id="pl" fill="none" stroke="#ffb703" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg></div>
+ <div class="tools"><button class="alt" onclick="useHint()">💡 Indice · 30 🪙</button></div></div>
+
+<div id="help" class="screen hidden">
+ <button class="alt back" onclick="showMenu()">← Retour</button><h1>Aide et règles</h1>
+ <details open><summary>Règles du jeu</summary><ul>
+ <li>Des lettres sont posées sur la roue. Glisse ton doigt de lettre en lettre pour les relier et former un mot.</li>
+ <li>Chaque lettre ne s’utilise qu’une fois par mot. Un mot compte à partir de 3 lettres.</li>
+ <li>Trouve tous les mots cachés dans la grille pour réussir le niveau et ouvrir le suivant.</li>
+ <li>Les pièces ne se gagnent que sur ton niveau en cours, pas en rejouant un niveau déjà réussi.</li>
+ <li>Un mot qui existe mais qui n’est pas dans la grille est un <b>mot bonus</b> : il rapporte 1 pièce.</li>
+ <li>Le bouton ⟳ au centre mélange les lettres. Pour revenir en arrière pendant un tracé, reviens sur la lettre précédente.</li></ul></details>
+ <details><summary>Les pièces et l’indice</summary><ul>
+ <li>Chaque mot trouvé rapporte autant de pièces que de lettres. Un niveau réussi rapporte 20 pièces (le double tous les 10 niveaux 🔥).</li>
+ <li>L’indice (30 pièces) révèle une lettre d’un mot caché.</li>
+ <li>Les pièces n’ont aucune valeur réelle.</li></ul></details>
+ <details><summary>Rangs</summary><p>Apprenti → Initié → Lettré → Érudit → Sage → Grand sage → Maître → Maître des mots. Ton rang monte avec ton niveau.</p></details>
+ <details><summary>Code de sauvegarde</summary><p>Crée un code pour retrouver ta progression et tes pièces sur un autre téléphone ou après une réinstallation.</p>
+ <textarea id="bk" rows="4" placeholder="Ton code apparaît ici, ou colle-en un pour restaurer"></textarea>
+ <div class="row"><button onclick="bkMake()">Créer mon code</button><button class="alt" onclick="bkRestore()">Restaurer</button></div><p id="bkmsg" class="gold"></p></details>
+ <p class="s" style="margin-top:12px"><a href="conditions.html">Conditions d’utilisation</a> · <a href="confidentialite.html">Confidentialité</a></p>
+ <p class="sig">by Sam's_Tech_House🔥</p></div>
+
+<div id="end-modal" class="hidden"><div class="end"><h2 class="end-title" id="end-title"></h2><div class="end-stats" id="end-stats"></div><div id="end-buttons"></div></div></div>
+<div id="ask-modal" class="hidden"><div class="end"><h2 class="end-title" style="color:#ffb703">Quitter ?</h2><div class="end-stats">Ta progression dans ce niveau est gardée.</div><button class="pri" onclick="closeAsk()">Continuer à jouer</button><button class="alt" onclick="reallyQuit()">Quitter le niveau</button></div></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const RANKS=[[1,'Apprenti'],[11,'Initié'],[31,'Lettré'],[71,'Érudit'],[151,'Sage'],[301,'Grand sage'],[601,'Maître'],[1000,'Maître des mots']];
+const FALLBACK=('SALON SOL SON NOS LAS SAL TABLE BETA BAL BAT BLE TEL MAISON MAIS SAIN SON NOM MOI MOIS MAIN AIMS NOIS SAMOA LIVRE LIVRES VIE VIS RIEN '+
+ 'CHAT CHAR ACHAT HAT TACHE CHANTE CHANT CANT CHE ANTE ENTRE ETRE TRES RENT TERRE TER ERE REE').split(' ');
+const FALLBACK_BASES=['SALON','TABLE','MAISON','CHANTE'];
+const COST_HINT=30;
+let DICO=new Set(),LEVELS=[],G={on:false},PAGE=0,TT,SFX=true,AC=null;
+
+const getCoins=()=>+LS.get('mdm_coins',0)||0,setCoins=v=>{LS.set('mdm_coins',v);const a=$('gm'),b=$('menu-coins');if(a)a.textContent=v;if(b)b.textContent=v};
+const reached=()=>Math.max(1,Math.min(+LS.get('mdm_level',1)||1,LEVELS.length||1));
+const rankOf=id=>{let r=RANKS[0][1];for(const[m,n]of RANKS)if(id>=m)r=n;return r};
+
+/* sons : fabriqués par le navigateur (aucun fichier, aucun droit d'auteur) */
+const AX=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
+function audio(){try{if(!AC&&AX)AC=new AX();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f1,f2,d,type='sine',vol=.18,at=0){if(!AC||!SFX)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const sTick=n=>tone(420+n*60,440+n*60,.07,'triangle',.12);
+const sOk=()=>{tone(523,523,.12,'triangle',.2);tone(659,659,.12,'triangle',.2,.1);tone(784,784,.2,'triangle',.2,.2)};
+const sBonus=()=>{tone(880,1175,.15,'sine',.16)};
+const sBad=()=>tone(220,110,.22,'sawtooth',.12);
+const sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.22,'triangle',.2,i*.11));
+function refreshSound(){$('b-sfx').textContent=SFX?'🔊 Sons : oui':'🔈 Sons : non'}
+function toggleSfx(){audio();SFX=!SFX;LS.set('mdm_sfx',SFX);refreshSound();sTick(2)}
+function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>{t.style.opacity=0},1800)}
+
+/* chargement */
+function formable(base,dict){const cnt={};for(const c of base)cnt[c]=(cnt[c]||0)+1;const out=[];for(const w of dict){if(w.length<3||w.length>base.length)continue;const u={};let ok=true;for(const c of w){u[c]=(u[c]||0)+1;if(u[c]>(cnt[c]||0)){ok=false;break}}if(ok)out.push(w)}return out}
+async function init(){
+ SFX=LS.get('mdm_sfx',true);
+ try{const r=await fetch('mots.txt',{cache:'no-cache'});if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
+ let secours=DICO.size<1000;
+ if(!secours){try{const r=await fetch('niveaux.json',{cache:'no-cache'});if(!r.ok)throw 0;LEVELS=await r.json();if(!LEVELS.length)throw 0}catch(e){secours=true}}
+ if(secours){DICO=new Set(FALLBACK);LEVELS=FALLBACK_BASES.map(b=>[b,[...new Set(formable(b,DICO))].sort((a,c)=>a.length-c.length||a.localeCompare(c))]).filter(l=>l[1].length>=3)}
+ $('loading-status').textContent=secours?'Mode de secours : mots.txt et niveaux.json manquent':'Prêt !';
+ $('btn-start').style.display='block';
+ try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if(!$('end-modal').classList.contains('hidden')){showMenu()}else if(G.on&&!$('game-screen').classList.contains('hidden')){quitGame()}else if(!$('menu-screen').classList.contains('hidden')){A.exitApp()}else{showMenu()}})}catch(e){}
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden');$('ask-modal').classList.add('hidden')}
+function startApp(){audio();sTick(3);$('splash').style.opacity=0;setTimeout(()=>{$('splash').style.display='none';showMenu()},650)}
+
+/* menu et niveaux */
+function showMenu(){
+ G.on=false;const id=reached();
+ const lg=$('logo');if(!lg.children.length)[...'MOTS'].forEach(l=>{const i=document.createElement('i');i.textContent=l;lg.appendChild(i)});
+ $('rank').textContent=rankOf(id);$('btn-play').innerHTML=`Jouer · Niveau ${id}<small>${LEVELS.length} niveaux</small>`;
+ setCoins(getCoins());refreshSound();show('menu-screen')}
+function playCurrent(){audio();startLevel(reached())}
+function openLevels(p){
+ const per=30,max=Math.max(0,Math.ceil(LEVELS.length/per)-1),cur=reached();
+ PAGE=p===undefined?Math.floor((cur-1)/per):Math.min(Math.max(0,p),max);
+ $('page-label').textContent=`${PAGE*per+1} – ${Math.min(LEVELS.length,(PAGE+1)*per)}`;
+ const c=$('levels-container');c.innerHTML='';
+ for(let id=PAGE*per+1;id<=Math.min(LEVELS.length,(PAGE+1)*per);id++){
+  const d=document.createElement('div');d.className='case-box'+(id>cur?' locked':id===cur?' current':' done');d.textContent=id+(id%10===0?'🔥':'');
+  if(id<=cur)d.onclick=()=>{audio();startLevel(id)};c.appendChild(d)}
+ show('levels-screen')}
+
+/* partie */
+function startLevel(id){
+ const lv=LEVELS[id-1];if(!lv)return;
+ G={on:true,paid:id>=reached(),id,letters:lv[0].split(''),words:lv[1],found:new Set(),bonus:new Set(),hints:{},sel:[],drag:false,pos:[],d:0,fin:false};
+ const sv=LS.get('mdm_cur',null);
+ if(sv&&sv.id===id){G.found=new Set(sv.f||[]);G.bonus=new Set(sv.b||[]);G.hints=sv.h||{}}
+ $('game-title').textContent=`Niveau ${id}`+(id%10===0?' 🔥':'');$('g-rank').textContent=rankOf(id);
+ setCoins(getCoins());show('game-screen');renderWords();buildWheel();renderCur();updateCount()}
+function saveCur(){LS.set('mdm_cur',{id:G.id,f:[...G.found],b:[...G.bonus],h:G.hints})}
+function updateCount(){$('g-count').textContent=`${G.found.size} / ${G.words.length} mots`}
+function renderWords(){
+ const c=$('words');c.innerHTML='';
+ [...G.words].sort((a,b)=>a.length-b.length||a.localeCompare(b)).forEach(w=>{
+  const r=document.createElement('div');const f=G.found.has(w);r.className='w'+(f?' fnd':'');
+  const h=G.hints[w]||[];
+  for(let i=0;i<w.length;i++){const t=document.createElement('div');t.className='wt';if(f)t.textContent=w[i];else if(h.includes(i)){t.textContent=w[i];t.classList.add('hint')}r.appendChild(t)}
+  c.appendChild(r)})}
+function buildWheel(){
+ const wh=$('wheel');wh.querySelectorAll('.ltr,.shuf').forEach(e=>e.remove());
+ const S=wh.clientWidth,n=G.letters.length,d=S*(n>=7?0.2:0.22),R=S/2-d/2-S*0.05;G.d=d;G.S=S;G.pos=[];
+ G.letters.forEach((l,i)=>{
+  const a=-Math.PI/2+i*2*Math.PI/n,x=S/2+R*Math.cos(a),y=S/2+R*Math.sin(a);G.pos.push({x,y});
+  const e=document.createElement('div');e.className='ltr';e.textContent=l;e.id='l'+i;
+  e.style.cssText=`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px;font-size:${d*0.55}px`;wh.appendChild(e)});
+ const b=document.createElement('button');b.className='shuf';b.textContent='⟳';b.onclick=shuffle;wh.appendChild(b)}
+function shuffle(){
+ if(!G.on)return;sTick(1);const a=G.letters;
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ G.sel=[];buildWheel();renderCur();drawLine()}
+function curWord(){return G.sel.map(i=>G.letters[i]).join('')}
+function renderCur(cls){
+ const c=$('cur');c.className=cls||'';c.innerHTML='';
+ [...curWord()].forEach(l=>{const t=document.createElement('div');t.className='ct';t.textContent=l;c.appendChild(t)});
+ G.letters.forEach((_,i)=>{const e=$('l'+i);if(e)e.classList.toggle('on',G.sel.includes(i))})}
+function drawLine(px,py){
+ const pts=G.sel.map(i=>G.pos[i].x+','+G.pos[i].y);
+ if(px!==undefined&&G.sel.length)pts.push(px+','+py);
+ $('pl').setAttribute('points',pts.join(' '))}
+function hitIndex(x,y){for(let i=0;i<G.pos.length;i++){if(Math.hypot(G.pos[i].x-x,G.pos[i].y-y)<G.d*0.55)return i}return -1}
+function pointer(e){const r=$('wheel').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function dragStep(x,y){
+ const i=hitIndex(x,y);
+ if(i>=0){
+  const L=G.sel.length;
+  if(L>=2&&G.sel[L-2]===i){G.sel.pop();sTick(G.sel.length);renderCur()}
+  else if(!G.sel.includes(i)){G.sel.push(i);sTick(G.sel.length);renderCur()}}
+ drawLine(x,y)}
+function setupWheel(){
+ const wh=$('wheel');
+ wh.addEventListener('pointerdown',e=>{
+  if(!G.on||G.fin||e.target.closest('.shuf'))return;
+  e.preventDefault();audio();try{wh.setPointerCapture(e.pointerId)}catch(_){}
+  G.drag=true;G.sel=[];renderCur();const[x,y]=pointer(e);dragStep(x,y)});
+ wh.addEventListener('pointermove',e=>{if(!G.drag)return;e.preventDefault();const[x,y]=pointer(e);dragStep(x,y)});
+ const up=e=>{if(!G.drag)return;G.drag=false;endTrace()};
+ wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up)}
+function endTrace(){
+ const w=curWord();drawLine();
+ if(w.length<3){G.sel=[];renderCur();return}
+ let cls='bad';
+ if(G.words.includes(w)){
+  if(G.found.has(w)){toast('Déjà trouvé');cls='';sBad()}
+  else{G.found.add(w);if(G.paid)setCoins(getCoins()+w.length);cls='ok';sOk();renderWords();updateCount();saveCur();if(G.found.size===G.words.length){renderCur(cls);setTimeout(win,650);return}}}
+ else if(DICO.has(w)){
+  if(G.bonus.has(w)){toast('Déjà trouvé');cls='';sBad()}
+  else{G.bonus.add(w);if(G.paid)setCoins(getCoins()+1);cls='ok';toast(G.paid?'Mot bonus ! +1 🪙':'Mot bonus !');sBonus();saveCur()}}
+ else{toast('Ce mot n’existe pas');sBad()}
+ renderCur(cls);const keep=curWord();
+ setTimeout(()=>{if(!G.drag&&curWord()===keep){G.sel=[];renderCur();drawLine()}},cls?450:200)}
+function useHint(){
+ if(!G.on||G.fin)return;
+ if(getCoins()<COST_HINT){toast('Il te faut 30 pièces 🪙');sBad();return}
+ const opts=G.words.filter(w=>!G.found.has(w)&&(G.hints[w]||[]).length<w.length-1);
+ if(!opts.length){toast('Plus d’indice utile : trace les mots !');return}
+ const w=opts[Math.floor(Math.random()*opts.length)],h=G.hints[w]||[],free=[];
+ for(let i=0;i<w.length;i++)if(!h.includes(i))free.push(i);
+ h.push(free[Math.floor(Math.random()*free.length)]);G.hints[w]=h;
+ setCoins(getCoins()-COST_HINT);sBonus();renderWords();saveCur()}
+function win(){
+ G.fin=true;G.sel=[];renderCur();drawLine();
+ const bonus=G.paid?20*(G.id%10===0?2:1):0;if(bonus)setCoins(getCoins()+bonus);
+ const next=Math.min(G.id+1,LEVELS.length);if(next>reached()||G.id>=LEVELS.length)LS.set('mdm_level',Math.max(next,reached()));
+ LS.set('mdm_cur',null);sWin();
+ const last=G.id>=LEVELS.length;
+ $('end-title').textContent=last?'Maître des mots !':'Bravo !';
+ $('end-stats').innerHTML=`${G.words.length} mots trouvés<br>${bonus?`+${bonus} 🪙 `:''}${G.bonus.size?`· ${G.bonus.size} mot${G.bonus.size>1?'s':''} bonus`:''}<br><span class="gold">${rankOf(Math.min(G.id+1,LEVELS.length))}</span>`;
+ $('end-buttons').innerHTML=(last?'':`<button class="pri" onclick="startLevel(${G.id+1})">Niveau suivant ▶</button>`)+`<button class="alt" onclick="showMenu()">Menu</button>`;
+ $('end-modal').classList.remove('hidden')}
+function quitGame(){if(!G.on||G.fin){showMenu();return}$('ask-modal').classList.remove('hidden')}
+function closeAsk(){$('ask-modal').classList.add('hidden')}
+function reallyQuit(){closeAsk();showMenu()}
+
+/* sauvegarde */
+function cks(t){let h=0x811c9dc5;t+='|maitre-des-mots-2026';for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify({l:reached(),c:getCoins()}))));return b+'.'+cks(b)}
+function readCode(c){try{const[b,k]=String(c).trim().split('.');if(!b||k!==cks(b))return null;const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&typeof o.l=='number'&&typeof o.c=='number'?o:null}catch(e){return null}}
+function bkMake(){const c=makeCode();$('bk').value=c;try{navigator.clipboard.writeText(c);$('bkmsg').textContent='Code créé et copié. Garde-le précieusement.'}catch(e){$('bkmsg').textContent='Code créé : copie-le toi-même.'}}
+function bkRestore(){const o=readCode($('bk').value);if(!o){$('bkmsg').textContent='Code invalide ou abîmé.';return}LS.set('mdm_level',o.l);setCoins(o.c);LS.set('mdm_cur',null);$('bkmsg').textContent=`Progression restaurée : niveau ${o.l}, ${o.c} pièces.`}
+
+setupWheel();init();
+</script>
+</body></html>
