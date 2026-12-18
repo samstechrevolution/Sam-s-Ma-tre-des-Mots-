@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maître des Mots</title>
 <style>
-:root{--ink:#15101f;--plum:#241a38;--plum2:#3a2a5c;--ivory:#f3e9d2;--saf:#ffb703;--jade:#2ec4a6;--coral:#ff5d73;--sky:#7aa2ff}
+:root{--ink:#15101f;--plum:#241a38;--plum2:#3a2a5c;--ivory:#f3e9d2;--saf:#ffb703;--jade:#2ec4a6;--coral:#ff5d73;--sky:#7aa2ff;--red:#e10600;--yel:#ffd400}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--ink);color:#f3efe4;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
 body{background:radial-gradient(ellipse at 50% -10%,#41306b,var(--ink) 65%) fixed}
@@ -19,30 +19,40 @@ button.alt{background:transparent;border:1px solid #ffffff44}
 button.big{font-size:1.25rem;padding:18px}button.big small{display:block;font-size:.74rem;font-weight:400;opacity:.8}
 .row{display:flex;gap:8px}.back{width:auto;align-self:flex-start;padding:8px 14px;margin:0 0 6px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.badge{background:var(--saf);color:var(--ink);padding:6px 14px;border-radius:20px;font-weight:800;font-size:.9rem;white-space:nowrap}
+.badge{background:var(--saf);color:var(--ink);padding:6px 14px;border-radius:20px;font-weight:800;font-size:.9rem;white-space:nowrap;cursor:pointer}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff44;background:#0b0813;color:#f3efe4;margin:8px 0;-webkit-user-select:text;user-select:text}
 details{background:#ffffff10;border:1px solid #ffffff1c;border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:800;cursor:pointer}
 details ul,details p{font-size:.9rem;line-height:1.5}a{color:var(--saf)}
-.sig{text-align:center;font-weight:800;letter-spacing:.04em;color:var(--saf);margin:10px 0 4px;font-size:.9rem}
+.sig{text-align:center;font-weight:800;color:var(--saf);margin:10px 0 4px;font-size:.9rem}
 
-/* splash */
-#splash{position:fixed;inset:0;z-index:100;background:#0b0b0b;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity .6s}
-#splash .b1,#splash .b2{position:absolute;width:170%;left:-35%;height:22%;transform:rotate(-16deg)}
-#splash .b1{top:12%;background:#ffd400}#splash .b2{bottom:10%;background:#e10600}
-.plate{position:relative;background:#0b0b0b;border:4px solid #ffd400;border-radius:22px;padding:26px 34px;text-align:center;box-shadow:10px 10px 0 #e10600;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
-.plate svg{width:84px;display:block;margin:0 auto 10px}
-.plate .name{font:900 2rem/1.05 system-ui,sans-serif;color:#ffd400;letter-spacing:.04em}.plate b{color:#fff}
-.plate .tag{margin-top:10px;color:#e10600;font-weight:700;letter-spacing:.3em;font-size:.72rem}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-#loading-status{position:relative;margin-top:22px;font-size:.9rem;color:var(--saf);font-weight:700;text-align:center;padding:0 20px}
-#btn-start{position:relative;width:80%;max-width:320px;margin-top:14px;display:none}
+/* accueil : des ronds rouge / jaune / noir qui se mélangent */
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#2a0a08,#000 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity .6s}
+.orbs{--u:min(1vh,1.9vw);display:flex;flex-direction:column;align-items:center}
+.orb{position:relative;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:calc(var(--u)*-3.4);animation:drop .95s cubic-bezier(.2,1.35,.4,1) both;box-shadow:0 0 calc(var(--u)*3) #e1060055}
+.orb:first-child{margin-top:0}
+.orb::before{content:"";position:absolute;inset:-60%;background:conic-gradient(#e10600,#ffd400,#0b0b0b,#e10600,#ffd400,#0b0b0b,#e10600);animation:spin 9s linear infinite}
+.orb:nth-child(even)::before{animation-direction:reverse;animation-duration:12s}
+.orb .in{position:relative;width:84%;height:84%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.o1{width:calc(var(--u)*17);height:calc(var(--u)*17);animation-delay:.05s}.o1 .in{background:radial-gradient(circle at 35% 30%,#ffd400,#ff9a00 45%,#e10600)}
+.o2{width:calc(var(--u)*27);height:calc(var(--u)*27);animation-delay:.3s}.o2 .in{background:radial-gradient(circle,#1d1d1d,#000);font:900 calc(var(--u)*3.4)/1.05 system-ui,sans-serif;color:var(--yel);letter-spacing:.04em}.o2 b{color:#fff}
+.o3{width:calc(var(--u)*15);height:calc(var(--u)*15);animation-delay:.55s}.o3 .in{background:radial-gradient(circle at 40% 30%,#ff3b2f,#e10600 60%,#7a0300);font:800 calc(var(--u)*2)/1 system-ui,sans-serif;color:var(--yel);letter-spacing:.22em;padding-left:.22em}
+.o4{width:calc(var(--u)*24);height:calc(var(--u)*24);animation-delay:.8s}.o4 .in{background:linear-gradient(155deg,#ffd400,#e10600 55%,#0b0b0b);font:italic 800 calc(var(--u)*3.6)/1.05 Georgia,serif;color:#fff;text-shadow:0 calc(var(--u)*.3) 0 #000}
+.o1 svg{width:60%}
+@keyframes drop{from{transform:translateY(-110vh) scale(.6);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-status{position:relative;margin-top:calc(var(--u,7px)*2);font-size:.85rem;color:var(--yel);font-weight:700;text-align:center;padding:0 20px;animation:fade 1s 1.4s both}
+@keyframes fade{from{opacity:0}}
+#btn-start{position:relative;width:78%;max-width:300px;margin-top:6px;display:none;background:linear-gradient(90deg,var(--red),var(--yel));color:#000;font-weight:900;border-bottom-color:#7a0300;font-size:1.1rem}
 
 /* menu */
-.logo{display:flex;justify-content:center;gap:6px;margin:34px 0 6px}
-.logo i{width:48px;height:48px;border-radius:50%;background:var(--ivory);color:var(--ink);font:800 1.5rem/48px Georgia,serif;font-style:normal;text-align:center;box-shadow:0 4px 0 #000a}
-.logo i:nth-child(2n){background:var(--saf)}
+.logo{display:flex;justify-content:center;gap:6px;margin:30px 0 6px}
+.logo i{width:50px;height:50px;border-radius:50%;font:800 1.5rem/50px Georgia,serif;font-style:normal;text-align:center;box-shadow:0 4px 0 #000a}
+.logo i:nth-child(1){background:var(--red);color:#fff}.logo i:nth-child(2){background:var(--yel);color:#0b0b0b}
+.logo i:nth-child(3){background:#0b0b0b;color:var(--yel);border:2px solid var(--yel);line-height:46px}
+.logo i:nth-child(4){background:linear-gradient(135deg,var(--yel),var(--red) 60%,#0b0b0b);color:#fff}
 .title{text-align:center;font:italic 800 2.1rem Georgia,serif;color:var(--ivory);margin:6px 0 0;line-height:1.05}
 .rank{text-align:center;color:var(--jade);font-weight:800;letter-spacing:.06em;margin:8px 0 22px}
+.tg{padding:11px 4px;font-size:.82rem}.tg.off{opacity:.45}
 .cases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .case-box{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;padding:12px 0;text-align:center;font-weight:800;cursor:pointer}
 .case-box.locked{opacity:.3;cursor:not-allowed}.case-box.current{border-color:var(--saf);box-shadow:0 0 12px #ffb70377}
@@ -60,33 +70,50 @@ details ul,details p{font-size:.9rem;line-height:1.5}a{color:var(--saf)}
 #cur .ct{min-width:34px;height:40px;padding:0 6px;border-radius:9px;background:var(--saf);color:var(--ink);font:800 1.4rem/40px Georgia,serif;text-align:center}
 #cur.ok .ct{background:var(--jade)}#cur.bad .ct{background:var(--coral);color:#fff}#cur.bad{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.wheel{position:relative;width:min(80vw,300px);aspect-ratio:1;margin:6px auto;border-radius:50%;background:radial-gradient(circle,var(--plum2),var(--plum));box-shadow:inset 0 0 0 3px #ffffff18,0 8px 24px #0008;touch-action:none;flex:none}
+.wheel{position:relative;width:min(80vw,300px,38vh);aspect-ratio:1;margin:6px auto;border-radius:50%;background:radial-gradient(circle,var(--plum2),var(--plum));box-shadow:inset 0 0 0 3px #ffffff18,0 8px 24px #0008;touch-action:none;flex:none}
 .wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ltr{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ivory);color:var(--ink);font:800 1.6rem Georgia,serif;pointer-events:none;box-shadow:0 3px 0 #000a;transition:transform .08s}
 .ltr.on{background:var(--saf);transform:scale(1.12)}
 .shuf{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;padding:0;margin:0;font-size:1.3rem;background:#ffffff14;border:1px solid #ffffff33}
-.tools{display:flex;gap:8px;margin-top:6px}.tools button{margin:0}
-#end-modal,#ask-modal{position:fixed;inset:0;background:#000c;display:flex;justify-content:center;align-items:center;z-index:200;padding:20px}
-.end{background:#2a1f45;padding:24px;border-radius:18px;text-align:center;width:100%;max-width:340px;border:2px solid var(--saf)}
+.shuf:active{transform:translate(-50%,-50%) scale(.92);border-bottom-width:3px}
+.plus:active{transform:scale(.92)}
+.tools{display:flex;gap:12px;margin-top:14px;padding:0 4px}
+.bst{position:relative;flex:1}
+.bb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;font-size:.74rem;margin:0}.bb .ic{font-size:1.4rem;line-height:1.2}
+.cnt{position:absolute;left:-5px;top:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--saf);color:var(--ink);font:800 .8rem/22px sans-serif;font-style:normal;text-align:center;padding:0 5px;pointer-events:none}
+.cnt.empty{background:#ffffff40;color:#fff}
+.plus{position:absolute;right:-6px;top:-9px;width:28px;height:28px;border-radius:50%;padding:0;margin:0;background:var(--jade);color:var(--ink);font-weight:900;font-size:1.2rem;line-height:1;border-bottom:2px solid #0006}
+#end-modal,#ask-modal,#shop-modal,#vid-modal{position:fixed;inset:0;background:#000c;display:flex;justify-content:center;align-items:center;z-index:200;padding:20px}
+.end{background:#2a1f45;padding:22px;border-radius:18px;text-align:center;width:100%;max-width:360px;border:2px solid var(--saf)}
 .end-title{font-size:1.7rem;font-weight:800;color:var(--jade);margin:0 0 8px}
 .end-stats{opacity:.9;margin-bottom:16px;line-height:1.5}
+.shop{max-height:92vh;overflow-y:auto}.bal{margin-bottom:10px;font-weight:700}
+.srow{display:flex;align-items:center;gap:10px;background:#ffffff10;border:1px solid #ffffff1c;border-radius:12px;padding:10px;margin:8px 0;text-align:left}
+.srow.pick{border-color:var(--saf);box-shadow:0 0 10px #ffb70366}
+.srow .ic{font-size:1.7rem}.srow .tx{flex:1;font-size:.85rem;line-height:1.3}.srow .tx b{font-size:.95rem}.srow .tx small{opacity:.7}
+.srow .bt{width:112px}.srow button{padding:9px 4px;font-size:.8rem;margin:2px 0}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:#000d;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700;text-align:center;z-index:300;max-width:90%}
 </style></head><body>
 
-<div id="splash"><div class="b1"></div><div class="b2"></div>
- <div class="plate"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#ffd400" stroke="#e10600" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#0b0b0b"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg>
- <div class="name">SAM’S<br><b>TECH HOUSE</b></div><div class="tag">PRÉSENTE</div></div>
- <div id="loading-status">Chargement du dictionnaire…</div>
- <button id="btn-start" class="pri" onclick="startApp()">▶ JOUER</button></div>
+<div id="splash">
+ <div class="orbs">
+  <div class="orb o1"><div class="in"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#0b0b0b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#ffd400"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg></div></div>
+  <div class="orb o2"><div class="in"><span>SAM’S</span><b>TECH HOUSE</b></div></div>
+  <div class="orb o3"><div class="in">PRÉSENTE</div></div>
+  <div class="orb o4"><div class="in"><span>Maître</span><span>des Mots</span></div></div>
+ </div>
+ <div id="loading-status">Chargement des dictionnaires…</div>
+ <button id="btn-start" onclick="startApp()">▶ JOUER</button></div>
 
 <div id="menu-screen" class="screen hidden">
- <div class="top"><span></span><div class="badge">🪙 <span id="menu-coins">0</span></div></div>
+ <div class="top"><span></span><div class="badge" onclick="openShop()">🪙 <span id="menu-coins">0</span> ＋</div></div>
  <div class="logo" id="logo"></div>
  <p class="title">Maître des Mots</p>
  <p class="rank" id="rank"></p>
  <button class="pri big" id="btn-play" onclick="playCurrent()"></button>
  <div class="row"><button onclick="openLevels()">🗂️ Niveaux</button><button onclick="show('help')">❓ Aide</button></div>
- <button class="alt" id="b-sfx" onclick="toggleSfx()"></button>
+ <button onclick="openShop()">🛒 Boutique · vidéos gratuites</button>
+ <div class="row"><button class="alt tg" id="b-sfx" onclick="toggle('sfx')"></button><button class="alt tg" id="b-mus" onclick="toggle('mus')"></button><button class="alt tg" id="b-en" onclick="toggle('en')"></button></div>
  <p class="s" style="margin-top:auto;padding-top:18px;font-size:.78rem"><a href="conditions.html">Conditions d’utilisation</a> · <a href="confidentialite.html">Confidentialité</a></p>
  <p class="sig">by Sam's_Tech_House🔥</p></div>
 
@@ -96,12 +123,12 @@ details ul,details p{font-size:.9rem;line-height:1.5}a{color:var(--saf)}
  <div class="cases" id="levels-container"></div></div>
 
 <div id="game-screen" class="screen hidden">
- <div class="top"><button class="alt back" style="margin:0" onclick="quitGame()">←</button><b class="gold" id="game-title"></b><div class="badge">🪙 <span id="gm">0</span></div></div>
+ <div class="top"><button class="alt back" style="margin:0" onclick="quitGame()">←</button><b class="gold" id="game-title"></b><div class="badge" onclick="openShop()">🪙 <span id="gm">0</span> ＋</div></div>
  <div class="hud"><span id="g-rank"></span><span id="g-count"></span></div>
  <div id="words"></div>
  <div id="cur"></div>
  <div class="wheel" id="wheel"><svg id="lines"><polyline id="pl" fill="none" stroke="#ffb703" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg></div>
- <div class="tools"><button class="alt" onclick="useHint()">💡 Indice · 30 🪙</button></div></div>
+ <div class="tools" id="tools"></div></div>
 
 <div id="help" class="screen hidden">
  <button class="alt back" onclick="showMenu()">← Retour</button><h1>Aide et règles</h1>
@@ -109,15 +136,17 @@ details ul,details p{font-size:.9rem;line-height:1.5}a{color:var(--saf)}
  <li>Des lettres sont posées sur la roue. Glisse ton doigt de lettre en lettre pour les relier et former un mot.</li>
  <li>Chaque lettre ne s’utilise qu’une fois par mot. Un mot compte à partir de 3 lettres.</li>
  <li>Trouve tous les mots cachés dans la grille pour réussir le niveau et ouvrir le suivant.</li>
- <li>Les pièces ne se gagnent que sur ton niveau en cours, pas en rejouant un niveau déjà réussi.</li>
- <li>Un mot qui existe mais qui n’est pas dans la grille est un <b>mot bonus</b> : il rapporte 1 pièce.</li>
- <li>Le bouton ⟳ au centre mélange les lettres. Pour revenir en arrière pendant un tracé, reviens sur la lettre précédente.</li></ul></details>
- <details><summary>Les pièces et l’indice</summary><ul>
- <li>Chaque mot trouvé rapporte autant de pièces que de lettres. Un niveau réussi rapporte 20 pièces (le double tous les 10 niveaux 🔥).</li>
- <li>L’indice (30 pièces) révèle une lettre d’un mot caché.</li>
- <li>Les pièces n’ont aucune valeur réelle.</li></ul></details>
+ <li>Un mot qui existe mais qui n’est pas dans la grille est un <b>mot bonus</b> : il rapporte 1 Mawaba.</li>
+ <li>Le bouton ⟳ au centre fait tourner et mélange les lettres. Pour revenir en arrière pendant un tracé, reviens sur la lettre précédente.</li></ul></details>
+ <details><summary>Dictionnaires</summary><p>Le jeu connaît le français (avec toutes les formes : conjugaisons, pluriels, féminins) et l’anglais. Les mots à trouver sont français ; les mots anglais valides comptent comme mots bonus. Tu peux désactiver les mots anglais dans le menu.</p></details>
+ <details><summary>Mawaba, boosters et vidéos</summary><ul>
+ <li>Chaque niveau réussi rapporte <b>5 Mawaba</b> (uniquement sur ton niveau en cours, pas en rejouant un niveau déjà réussi).</li>
+ <li>Regarde une vidéo : <b>+10 Mawaba</b>, autant de fois que tu veux.</li>
+ <li>💡 Lettre : révèle une lettre d’un mot caché. 🎯 Mot : trouve un mot entier. 🧭 1ʳᵉ lettre : montre la première lettre de chaque mot.</li>
+ <li>Le bouton ＋ à côté d’un booster ouvre la boutique, même en pleine partie.</li>
+ <li>Les Mawaba n’ont aucune valeur réelle.</li></ul></details>
  <details><summary>Rangs</summary><p>Apprenti → Initié → Lettré → Érudit → Sage → Grand sage → Maître → Maître des mots. Ton rang monte avec ton niveau.</p></details>
- <details><summary>Code de sauvegarde</summary><p>Crée un code pour retrouver ta progression et tes pièces sur un autre téléphone ou après une réinstallation.</p>
+ <details><summary>Code de sauvegarde</summary><p>Crée un code pour retrouver ta progression et tes Mawaba sur un autre téléphone ou après une réinstallation.</p>
  <textarea id="bk" rows="4" placeholder="Ton code apparaît ici, ou colle-en un pour restaurer"></textarea>
  <div class="row"><button onclick="bkMake()">Créer mon code</button><button class="alt" onclick="bkRestore()">Restaurer</button></div><p id="bkmsg" class="gold"></p></details>
  <p class="s" style="margin-top:12px"><a href="conditions.html">Conditions d’utilisation</a> · <a href="confidentialite.html">Confidentialité</a></p>
@@ -125,56 +154,98 @@ details ul,details p{font-size:.9rem;line-height:1.5}a{color:var(--saf)}
 
 <div id="end-modal" class="hidden"><div class="end"><h2 class="end-title" id="end-title"></h2><div class="end-stats" id="end-stats"></div><div id="end-buttons"></div></div></div>
 <div id="ask-modal" class="hidden"><div class="end"><h2 class="end-title" style="color:#ffb703">Quitter ?</h2><div class="end-stats">Ta progression dans ce niveau est gardée.</div><button class="pri" onclick="closeAsk()">Continuer à jouer</button><button class="alt" onclick="reallyQuit()">Quitter le niveau</button></div></div>
+<div id="shop-modal" class="hidden"><div class="end shop"><h2 class="end-title" style="color:#ffb703">Boutique</h2><div class="bal">🪙 <b id="shop-bal">0</b> Mawaba</div><div id="shop-list"></div><button class="alt" onclick="closeShop()">Fermer</button></div></div>
+<div id="vid-modal" class="hidden"><div class="end"><h2 class="end-title" style="color:#ffb703">📺 Vidéo</h2><div class="end-stats">Aperçu sur navigateur : dans l’application Android, une vraie vidéo s’affiche ici.<br><b class="gold" id="vid-n">3</b></div></div></div>
 <div id="toast"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RANKS=[[1,'Apprenti'],[11,'Initié'],[31,'Lettré'],[71,'Érudit'],[151,'Sage'],[301,'Grand sage'],[601,'Maître'],[1000,'Maître des mots']];
-const FALLBACK=('SALON SOL SON NOS LAS SAL TABLE BETA BAL BAT BLE TEL MAISON MAIS SAIN SON NOM MOI MOIS MAIN AIMS NOIS SAMOA LIVRE LIVRES VIE VIS RIEN '+
- 'CHAT CHAR ACHAT HAT TACHE CHANTE CHANT CANT CHE ANTE ENTRE ETRE TRES RENT TERRE TER ERE REE').split(' ');
-const FALLBACK_BASES=['SALON','TABLE','MAISON','CHANTE'];
-const COST_HINT=30;
-let DICO=new Set(),LEVELS=[],G={on:false},PAGE=0,TT,SFX=true,AC=null;
 
-const getCoins=()=>+LS.get('mdm_coins',0)||0,setCoins=v=>{LS.set('mdm_coins',v);const a=$('gm'),b=$('menu-coins');if(a)a.textContent=v;if(b)b.textContent=v};
+/* ---- réglages à modifier avant la publication ---- */
+const ADMOB_TESTING=true; // true = vidéos de TEST de Google. Mets false avec tes vrais identifiants AdMob.
+const ADMOB_REWARD_ID='ca-app-pub-3940256099942544/5224354917'; // identifiant de TEST : remplace par le tien
+const WIN_REWARD=5, VIDEO_REWARD=10, BONUS_WORD=1;
+const BOOST={
+ h:{ic:'💡',nm:'Lettre',full:'Indice lettre',desc:'Révèle une lettre d’un mot caché',price:30},
+ w:{ic:'🎯',nm:'Mot',full:'Mot complet',desc:'Trouve un mot entier de la grille',price:100},
+ f:{ic:'🧭',nm:'1ʳᵉ lettre',full:'Premières lettres',desc:'Montre la 1ʳᵉ lettre de chaque mot',price:40}};
+const RANKS=[[1,'Apprenti'],[11,'Initié'],[31,'Lettré'],[71,'Érudit'],[151,'Sage'],[301,'Grand sage'],[601,'Maître'],[1000,'Maître des mots']];
+const FALLBACK=('SALON SOL SON NOS LAS SAL TABLE BETA BAL BAT BLE TEL MAISON MAIS SAIN NOM MOI MOIS MAIN AIMS NOIS SAMOA LIVRE VIE VIS '+
+ 'CHAT CHAR ACHAT HAT TACHE CHANTE CHANT CANT ANTE ENTRE ETRE TRES RENT TERRE ERE').split(' ');
+const FALLBACK_BASES=['SALON','TABLE','MAISON','CHANTE'];
+let DFR=new Set(),DEN=new Set(),LEVELS=[],G={on:false},PAGE=0,TT,SFX=true,MUS=true,EN_ON=true,AC=null;
+
+const getCoins=()=>+LS.get('mdm_coins',0)||0;
+function setCoins(v){LS.set('mdm_coins',v);const a=$('gm'),b=$('menu-coins'),c=$('shop-bal');if(a)a.textContent=v;if(b)b.textContent=v;if(c)c.textContent=v}
 const reached=()=>Math.max(1,Math.min(+LS.get('mdm_level',1)||1,LEVELS.length||1));
 const rankOf=id=>{let r=RANKS[0][1];for(const[m,n]of RANKS)if(id>=m)r=n;return r};
+const inv=()=>Object.assign({h:0,w:0,f:0},LS.get('mdm_inv',{}));
+function addInv(k,n){const i=inv();i[k]=Math.max(0,i[k]+n);LS.set('mdm_inv',i);updateBoostUI()}
+const isWord=w=>DFR.has(w)||(EN_ON&&DEN.has(w));
 
-/* sons : fabriqués par le navigateur (aucun fichier, aucun droit d'auteur) */
+/* ---- sons et musique : fabriqués par le téléphone, aucun fichier, aucun droit d'auteur ---- */
 const AX=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
 function audio(){try{if(!AC&&AX)AC=new AX();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
 function tone(f1,f2,d,type='sine',vol=.18,at=0){if(!AC||!SFX)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 const sTick=n=>tone(420+n*60,440+n*60,.07,'triangle',.12);
 const sOk=()=>{tone(523,523,.12,'triangle',.2);tone(659,659,.12,'triangle',.2,.1);tone(784,784,.2,'triangle',.2,.2)};
-const sBonus=()=>{tone(880,1175,.15,'sine',.16)};
+const sBonus=()=>tone(880,1175,.15,'sine',.16);
 const sBad=()=>tone(220,110,.22,'sawtooth',.12);
 const sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.22,'triangle',.2,i*.11));
-function refreshSound(){$('b-sfx').textContent=SFX?'🔊 Sons : oui':'🔈 Sons : non'}
-function toggleSfx(){audio();SFX=!SFX;LS.set('mdm_sfx',SFX);refreshSound();sTick(2)}
-function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>{t.style.opacity=0},1800)}
+const sRoll=()=>{tone(250,800,.7,'sine',.1);tone(500,300,.5,'triangle',.06,.35)};
+const CH=[[45,[57,60,64,69]],[41,[53,57,60,65]],[48,[60,64,67,72]],[43,[55,59,62,67]]];
+const PAT=[0,1,2,3,2,1,3,2];
+let mG=null,mT=null,mN=0,mS=0;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function mnote(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mG);o.start(t);o.stop(t+d+.05)}
+function msched(){if(!AC)return;while(mN<AC.currentTime+.7){const ch=CH[Math.floor(mS/8)%4],k=mS%8;
+ if(k===0){mnote(mf(ch[0]),mN,2.7,'sine',.16);mnote(mf(ch[1][0]),mN,2.7,'triangle',.03)}
+ mnote(mf(ch[1][PAT[k]]),mN,.95,'triangle',.07);
+ if(k===4&&Math.random()<.4)mnote(mf(ch[1][3]+12),mN,1.8,'sine',.04);
+ mN+=.34;mS++}}
+function startMusic(){if(!AC||!MUS||mT)return;if(!mG){mG=AC.createGain();mG.gain.value=.5;mG.connect(AC.destination)}mG.gain.setTargetAtTime(.5,AC.currentTime,.05);mN=AC.currentTime+.1;mS=0;mT=setInterval(msched,200)}
+function stopMusic(){clearInterval(mT);mT=null;if(mG&&AC)mG.gain.setTargetAtTime(0,AC.currentTime,.05)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else startMusic()});
+function refreshToggles(){
+ [['b-sfx',SFX,'🔊 Sons','🔈 Sons'],['b-mus',MUS,'🎵 Musique','🎵 Musique'],['b-en',EN_ON,'🔤 Anglais','🔤 Anglais']].forEach(([id,on,a,b])=>{const e=$(id);e.textContent=(on?a:b)+(on?' ✓':' ✕');e.classList.toggle('off',!on)})}
+function toggle(w){audio();
+ if(w==='sfx'){SFX=!SFX;LS.set('mdm_sfx',SFX);sTick(2)}
+ else if(w==='mus'){MUS=!MUS;LS.set('mdm_mus',MUS);MUS?startMusic():stopMusic()}
+ else{EN_ON=!EN_ON;LS.set('mdm_en',EN_ON);toast(EN_ON?'Mots anglais acceptés (bonus)':'Mots anglais désactivés')}
+ refreshToggles()}
+function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>{t.style.opacity=0},1900)}
 
-/* chargement */
+/* ---- chargement ---- */
 function formable(base,dict){const cnt={};for(const c of base)cnt[c]=(cnt[c]||0)+1;const out=[];for(const w of dict){if(w.length<3||w.length>base.length)continue;const u={};let ok=true;for(const c of w){u[c]=(u[c]||0)+1;if(u[c]>(cnt[c]||0)){ok=false;break}}if(ok)out.push(w)}return out}
+async function loadList(url,set){try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)return;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)set.add(x)}}catch(e){}}
 async function init(){
- SFX=LS.get('mdm_sfx',true);
- try{const r=await fetch('mots.txt',{cache:'no-cache'});if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
- let secours=DICO.size<1000;
+ SFX=LS.get('mdm_sfx',true);MUS=LS.get('mdm_mus',true);EN_ON=LS.get('mdm_en',true);
+ if(!LS.get('mdm_init',false)){LS.set('mdm_init',true);LS.set('mdm_coins',20);LS.set('mdm_inv',{h:3,w:1,f:1})}
+ await Promise.all([loadList('mots_fr.txt',DFR),loadList('mots_en.txt',DEN)]);
+ let secours=DFR.size<1000;
  if(!secours){try{const r=await fetch('niveaux.json',{cache:'no-cache'});if(!r.ok)throw 0;LEVELS=await r.json();if(!LEVELS.length)throw 0}catch(e){secours=true}}
- if(secours){DICO=new Set(FALLBACK);LEVELS=FALLBACK_BASES.map(b=>[b,[...new Set(formable(b,DICO))].sort((a,c)=>a.length-c.length||a.localeCompare(c))]).filter(l=>l[1].length>=3)}
- $('loading-status').textContent=secours?'Mode de secours : mots.txt et niveaux.json manquent':'Prêt !';
+ if(secours){DFR=new Set(FALLBACK);LEVELS=FALLBACK_BASES.map(b=>[b,[...new Set(formable(b,DFR))].sort((a,c)=>a.length-c.length||a.localeCompare(c))]).filter(l=>l[1].length>=3)}
+ $('loading-status').textContent=secours?'Mode de secours : lance « Générer les mots et les niveaux »':'Prêt !';
  $('btn-start').style.display='block';
- try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if(!$('end-modal').classList.contains('hidden')){showMenu()}else if(G.on&&!$('game-screen').classList.contains('hidden')){quitGame()}else if(!$('menu-screen').classList.contains('hidden')){A.exitApp()}else{showMenu()}})}catch(e){}
+ try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A){
+  A.addListener('backButton',()=>{
+   if(!$('shop-modal').classList.contains('hidden')){closeShop()}
+   else if(!$('end-modal').classList.contains('hidden')){showMenu()}
+   else if(G.on&&!$('game-screen').classList.contains('hidden')){quitGame()}
+   else if(!$('menu-screen').classList.contains('hidden')){A.exitApp()}
+   else showMenu()});
+  A.addListener('appStateChange',s=>{if(s.isActive)startMusic();else stopMusic()})}}catch(e){}
 }
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden');$('ask-modal').classList.add('hidden')}
-function startApp(){audio();sTick(3);$('splash').style.opacity=0;setTimeout(()=>{$('splash').style.display='none';showMenu()},650)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden');$('ask-modal').classList.add('hidden');$('shop-modal').classList.add('hidden')}
+function startApp(){audio();sTick(3);startMusic();$('splash').style.opacity=0;setTimeout(()=>{$('splash').style.display='none';showMenu()},650)}
 
-/* menu et niveaux */
+/* ---- menu et niveaux ---- */
 function showMenu(){
  G.on=false;const id=reached();
  const lg=$('logo');if(!lg.children.length)[...'MOTS'].forEach(l=>{const i=document.createElement('i');i.textContent=l;lg.appendChild(i)});
  $('rank').textContent=rankOf(id);$('btn-play').innerHTML=`Jouer · Niveau ${id}<small>${LEVELS.length} niveaux</small>`;
- setCoins(getCoins());refreshSound();show('menu-screen')}
+ setCoins(getCoins());refreshToggles();show('menu-screen')}
 function playCurrent(){audio();startLevel(reached())}
 function openLevels(p){
  const per=30,max=Math.max(0,Math.ceil(LEVELS.length/per)-1),cur=reached();
@@ -186,16 +257,20 @@ function openLevels(p){
   if(id<=cur)d.onclick=()=>{audio();startLevel(id)};c.appendChild(d)}
  show('levels-screen')}
 
-/* partie */
+/* ---- partie ---- */
 function startLevel(id){
  const lv=LEVELS[id-1];if(!lv)return;
- G={on:true,paid:id>=reached(),id,letters:lv[0].split(''),words:lv[1],found:new Set(),bonus:new Set(),hints:{},sel:[],drag:false,pos:[],d:0,fin:false};
+ G={on:true,paid:id>=reached(),id,letters:lv[0].split(''),words:lv[1],found:new Set(),bonus:new Set(),hints:{},sel:[],drag:false,busy:false,pos:[],d:0,fin:false};
  const sv=LS.get('mdm_cur',null);
  if(sv&&sv.id===id){G.found=new Set(sv.f||[]);G.bonus=new Set(sv.b||[]);G.hints=sv.h||{}}
  $('game-title').textContent=`Niveau ${id}`+(id%10===0?' 🔥':'');$('g-rank').textContent=rankOf(id);
- setCoins(getCoins());show('game-screen');renderWords();buildWheel();renderCur();updateCount()}
+ setCoins(getCoins());show('game-screen');buildTools();renderWords();buildWheel();renderCur();updateCount()}
 function saveCur(){LS.set('mdm_cur',{id:G.id,f:[...G.found],b:[...G.bonus],h:G.hints})}
 function updateCount(){$('g-count').textContent=`${G.found.size} / ${G.words.length} mots`}
+function buildTools(){
+ $('tools').innerHTML=Object.keys(BOOST).map(k=>`<div class="bst"><button class="bb" onclick="useBooster('${k}')"><span class="ic">${BOOST[k].ic}</span><span>${BOOST[k].nm}</span></button><i class="cnt" id="cnt-${k}">0</i><button class="plus" onclick="openShop('${k}')">+</button></div>`).join('');
+ updateBoostUI()}
+function updateBoostUI(){const i=inv();for(const k in BOOST){const e=$('cnt-'+k);if(e){e.textContent=i[k];e.classList.toggle('empty',i[k]<=0)}}}
 function renderWords(){
  const c=$('words');c.innerHTML='';
  [...G.words].sort((a,b)=>a.length-b.length||a.localeCompare(b)).forEach(w=>{
@@ -205,16 +280,32 @@ function renderWords(){
   c.appendChild(r)})}
 function buildWheel(){
  const wh=$('wheel');wh.querySelectorAll('.ltr,.shuf').forEach(e=>e.remove());
- const S=wh.clientWidth,n=G.letters.length,d=S*(n>=7?0.2:0.22),R=S/2-d/2-S*0.05;G.d=d;G.S=S;G.pos=[];
+ const S=wh.clientWidth,n=G.letters.length,d=S*(n>=7?0.2:0.22),R=S/2-d/2-S*0.05;G.d=d;G.S=S;G.R=R;G.pos=[];
  G.letters.forEach((l,i)=>{
   const a=-Math.PI/2+i*2*Math.PI/n,x=S/2+R*Math.cos(a),y=S/2+R*Math.sin(a);G.pos.push({x,y});
   const e=document.createElement('div');e.className='ltr';e.textContent=l;e.id='l'+i;
   e.style.cssText=`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px;font-size:${d*0.55}px`;wh.appendChild(e)});
  const b=document.createElement('button');b.className='shuf';b.textContent='⟳';b.onclick=shuffle;wh.appendChild(b)}
+/* les lettres roulent sur la roue et changent de place */
 function shuffle(){
- if(!G.on)return;sTick(1);const a=G.letters;
- for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
- G.sel=[];buildWheel();renderCur();drawLine()}
+ if(!G.on||G.fin||G.busy)return;
+ const n=G.letters.length;G.sel=[];G.drag=false;renderCur();drawLine();
+ let perm;
+ for(let t=0;t<30;t++){
+  perm=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+  const nl=[];perm.forEach((p,i)=>nl[p]=G.letters[i]);
+  if(nl.join('')!==G.letters.join('')&&perm.every((p,i)=>p!==i))break}
+ G.busy=true;sRoll();
+ const C=G.S/2,R=G.R,TAU=Math.PI*2,sa=i=>-Math.PI/2+i*TAU/n;
+ const els=G.letters.map((_,i)=>$('l'+i)),a0=els.map((_,i)=>sa(i));
+ const a1=a0.map((a,i)=>{let d=sa(perm[i])-a;d=((d%TAU)+TAU)%TAU;return a+d+TAU});
+ const t0=performance.now(),D=1050,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ function f(now){
+  const t=Math.min(1,(now-t0)/D),e=ease(t);
+  els.forEach((el,i)=>{const a=a0[i]+(a1[i]-a0[i])*e;el.style.left=(C+R*Math.cos(a)-G.d/2)+'px';el.style.top=(C+R*Math.sin(a)-G.d/2)+'px'});
+  if(t<1)requestAnimationFrame(f);
+  else{const nl=[];perm.forEach((p,i)=>nl[p]=G.letters[i]);G.letters=nl;G.busy=false;buildWheel();renderCur()}}
+ requestAnimationFrame(f)}
 function curWord(){return G.sel.map(i=>G.letters[i]).join('')}
 function renderCur(cls){
  const c=$('cur');c.className=cls||'';c.innerHTML='';
@@ -236,11 +327,11 @@ function dragStep(x,y){
 function setupWheel(){
  const wh=$('wheel');
  wh.addEventListener('pointerdown',e=>{
-  if(!G.on||G.fin||e.target.closest('.shuf'))return;
+  if(!G.on||G.fin||G.busy||e.target.closest('.shuf'))return;
   e.preventDefault();audio();try{wh.setPointerCapture(e.pointerId)}catch(_){}
   G.drag=true;G.sel=[];renderCur();const[x,y]=pointer(e);dragStep(x,y)});
  wh.addEventListener('pointermove',e=>{if(!G.drag)return;e.preventDefault();const[x,y]=pointer(e);dragStep(x,y)});
- const up=e=>{if(!G.drag)return;G.drag=false;endTrace()};
+ const up=()=>{if(!G.drag)return;G.drag=false;endTrace()};
  wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',up)}
 function endTrace(){
  const w=curWord();drawLine();
@@ -248,42 +339,99 @@ function endTrace(){
  let cls='bad';
  if(G.words.includes(w)){
   if(G.found.has(w)){toast('Déjà trouvé');cls='';sBad()}
-  else{G.found.add(w);if(G.paid)setCoins(getCoins()+w.length);cls='ok';sOk();renderWords();updateCount();saveCur();if(G.found.size===G.words.length){renderCur(cls);setTimeout(win,650);return}}}
- else if(DICO.has(w)){
+  else{G.found.add(w);cls='ok';sOk();renderWords();updateCount();saveCur();if(G.found.size===G.words.length){renderCur(cls);setTimeout(win,650);return}}}
+ else if(isWord(w)){
   if(G.bonus.has(w)){toast('Déjà trouvé');cls='';sBad()}
-  else{G.bonus.add(w);if(G.paid)setCoins(getCoins()+1);cls='ok';toast(G.paid?'Mot bonus ! +1 🪙':'Mot bonus !');sBonus();saveCur()}}
+  else{G.bonus.add(w);if(G.paid)setCoins(getCoins()+BONUS_WORD);cls='ok';toast(G.paid?`Mot bonus ! +${BONUS_WORD} 🪙`:'Mot bonus !');sBonus();saveCur()}}
  else{toast('Ce mot n’existe pas');sBad()}
  renderCur(cls);const keep=curWord();
  setTimeout(()=>{if(!G.drag&&curWord()===keep){G.sel=[];renderCur();drawLine()}},cls?450:200)}
-function useHint(){
- if(!G.on||G.fin)return;
- if(getCoins()<COST_HINT){toast('Il te faut 30 pièces 🪙');sBad();return}
+
+/* ---- boosters ---- */
+function useBooster(k){
+ if(!G.on||G.fin||G.busy)return;
+ if(inv()[k]<=0){toast('Plus en stock : achètes-en un');openShop(k);return}
+ const ok=k==='h'?boostH():k==='w'?boostW():boostF();
+ if(ok){addInv(k,-1);sBonus()}}
+function boostH(){
  const opts=G.words.filter(w=>!G.found.has(w)&&(G.hints[w]||[]).length<w.length-1);
- if(!opts.length){toast('Plus d’indice utile : trace les mots !');return}
+ if(!opts.length){toast('Plus de lettre utile à révéler');return false}
  const w=opts[Math.floor(Math.random()*opts.length)],h=G.hints[w]||[],free=[];
  for(let i=0;i<w.length;i++)if(!h.includes(i))free.push(i);
- h.push(free[Math.floor(Math.random()*free.length)]);G.hints[w]=h;
- setCoins(getCoins()-COST_HINT);sBonus();renderWords();saveCur()}
+ h.push(free[Math.floor(Math.random()*free.length)]);G.hints[w]=h;renderWords();saveCur();return true}
+function boostW(){
+ const opts=G.words.filter(w=>!G.found.has(w));
+ if(!opts.length)return false;
+ const w=opts[Math.floor(Math.random()*opts.length)];
+ G.found.add(w);sOk();renderWords();updateCount();saveCur();
+ if(G.found.size===G.words.length){G.fin=true;setTimeout(()=>{G.fin=false;win()},650)}
+ return true}
+function boostF(){
+ let ch=false;
+ G.words.forEach(w=>{if(G.found.has(w))return;const h=G.hints[w]||[];if(!h.includes(0)&&w.length>1){h.push(0);G.hints[w]=h;ch=true}});
+ if(!ch){toast('Les premières lettres sont déjà visibles');return false}
+ renderWords();saveCur();return true}
+
+/* ---- boutique, vidéos ---- */
+function openShop(pref){
+ if(!$('splash').style.display||$('splash').style.display!=='none')return;
+ renderShop(pref);$('shop-modal').classList.remove('hidden')}
+function closeShop(){$('shop-modal').classList.add('hidden')}
+function renderShop(pref){
+ const ingame=G.on&&!G.fin&&!$('game-screen').classList.contains('hidden'),i=inv();
+ setCoins(getCoins());
+ let h=`<div class="srow"><span class="ic">📺</span><div class="tx"><b>Vidéo gratuite</b><br><small>Regarde une vidéo : +${VIDEO_REWARD} Mawaba</small></div><div class="bt"><button class="pri" onclick="watchVideo()">Regarder</button></div></div>`;
+ for(const k in BOOST){const b=BOOST[k];
+  h+=`<div class="srow${pref===k?' pick':''}"><span class="ic">${b.ic}</span><div class="tx"><b>${b.full}</b><br><small>${b.desc}</small><br><small>En stock : ${i[k]}</small></div><div class="bt"><button class="pri" onclick="buy('${k}')">Acheter · ${b.price} 🪙</button>${ingame?`<button ${i[k]>0?'':'disabled'} onclick="useFromShop('${k}')">Utiliser</button>`:''}</div></div>`}
+ $('shop-list').innerHTML=h}
+function buy(k){
+ const p=BOOST[k].price;
+ if(getCoins()<p){toast('Pas assez de Mawaba : regarde une vidéo !');sBad();return false}
+ setCoins(getCoins()-p);addInv(k,1);sBonus();toast(`${BOOST[k].full} acheté`);renderShop(k);return true}
+function useFromShop(k){closeShop();useBooster(k)}
+let adBusy=false,adsReady=false,adGiven=false;
+function admob(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob||null}
+function giveVideo(){setCoins(getCoins()+VIDEO_REWARD);sOk();toast(`+${VIDEO_REWARD} Mawaba ! 🎉`);if(!$('shop-modal').classList.contains('hidden'))renderShop()}
+async function watchVideo(){
+ if(adBusy)return;adBusy=true;
+ const AM=admob();
+ if(!AM){let n=3;$('vid-n').textContent=n;$('vid-modal').classList.remove('hidden');
+  const t=setInterval(()=>{n--;if(n>0){$('vid-n').textContent=n;return}clearInterval(t);$('vid-modal').classList.add('hidden');adBusy=false;giveVideo()},1000);return}
+ try{
+  toast('Chargement de la vidéo…');
+  if(!adsReady){
+   await AM.initialize({initializeForTesting:ADMOB_TESTING});
+   try{const ci=await AM.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await AM.showConsentForm()}catch(e){}
+   AM.addListener('onRewardedVideoAdReward',()=>{if(!adGiven){adGiven=true;giveVideo()}});
+   AM.addListener('onRewardedVideoAdDismissed',()=>{adBusy=false});
+   AM.addListener('onRewardedVideoAdFailedToShow',()=>{adBusy=false;toast('Vidéo indisponible')});
+   adsReady=true}
+  adGiven=false;
+  await AM.prepareRewardVideoAd({adId:ADMOB_REWARD_ID,isTesting:ADMOB_TESTING});
+  await AM.showRewardVideoAd();
+ }catch(e){adBusy=false;toast('Aucune vidéo disponible pour le moment. Réessaie plus tard.')}}
+
+/* ---- fin de niveau ---- */
 function win(){
  G.fin=true;G.sel=[];renderCur();drawLine();
- const bonus=G.paid?20*(G.id%10===0?2:1):0;if(bonus)setCoins(getCoins()+bonus);
+ const bonus=G.paid?WIN_REWARD:0;if(bonus)setCoins(getCoins()+bonus);
  const next=Math.min(G.id+1,LEVELS.length);if(next>reached()||G.id>=LEVELS.length)LS.set('mdm_level',Math.max(next,reached()));
  LS.set('mdm_cur',null);sWin();
  const last=G.id>=LEVELS.length;
  $('end-title').textContent=last?'Maître des mots !':'Bravo !';
- $('end-stats').innerHTML=`${G.words.length} mots trouvés<br>${bonus?`+${bonus} 🪙 `:''}${G.bonus.size?`· ${G.bonus.size} mot${G.bonus.size>1?'s':''} bonus`:''}<br><span class="gold">${rankOf(Math.min(G.id+1,LEVELS.length))}</span>`;
+ $('end-stats').innerHTML=`${G.words.length} mots trouvés<br>${bonus?`+${bonus} Mawaba 🪙 `:''}${G.bonus.size?`· ${G.bonus.size} mot${G.bonus.size>1?'s':''} bonus`:''}<br><span class="gold">${rankOf(Math.min(G.id+1,LEVELS.length))}</span>`;
  $('end-buttons').innerHTML=(last?'':`<button class="pri" onclick="startLevel(${G.id+1})">Niveau suivant ▶</button>`)+`<button class="alt" onclick="showMenu()">Menu</button>`;
  $('end-modal').classList.remove('hidden')}
 function quitGame(){if(!G.on||G.fin){showMenu();return}$('ask-modal').classList.remove('hidden')}
 function closeAsk(){$('ask-modal').classList.add('hidden')}
 function reallyQuit(){closeAsk();showMenu()}
 
-/* sauvegarde */
+/* ---- sauvegarde ---- */
 function cks(t){let h=0x811c9dc5;t+='|maitre-des-mots-2026';for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
-function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify({l:reached(),c:getCoins()}))));return b+'.'+cks(b)}
+function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify({l:reached(),c:getCoins(),i:inv()}))));return b+'.'+cks(b)}
 function readCode(c){try{const[b,k]=String(c).trim().split('.');if(!b||k!==cks(b))return null;const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&typeof o.l=='number'&&typeof o.c=='number'?o:null}catch(e){return null}}
 function bkMake(){const c=makeCode();$('bk').value=c;try{navigator.clipboard.writeText(c);$('bkmsg').textContent='Code créé et copié. Garde-le précieusement.'}catch(e){$('bkmsg').textContent='Code créé : copie-le toi-même.'}}
-function bkRestore(){const o=readCode($('bk').value);if(!o){$('bkmsg').textContent='Code invalide ou abîmé.';return}LS.set('mdm_level',o.l);setCoins(o.c);LS.set('mdm_cur',null);$('bkmsg').textContent=`Progression restaurée : niveau ${o.l}, ${o.c} pièces.`}
+function bkRestore(){const o=readCode($('bk').value);if(!o){$('bkmsg').textContent='Code invalide ou abîmé.';return}LS.set('mdm_level',o.l);setCoins(o.c);if(o.i)LS.set('mdm_inv',o.i);LS.set('mdm_cur',null);$('bkmsg').textContent=`Progression restaurée : niveau ${o.l}, ${o.c} Mawaba.`}
 
 setupWheel();init();
 </script>
