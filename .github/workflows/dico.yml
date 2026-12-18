@@ -1,0 +1,33 @@
+name: Générer les mots et les niveaux
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  dico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer les dictionnaires français et anglais
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y hunspell-tools hunspell-fr-comprehensive hunspell-en-us wamerican
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Télécharger une liste de mots français en plus
+        run: npm install an-array-of-french-words --no-save
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer l'outil de fréquence des mots
+        run: pip install wordfreq
+      - name: Fabriquer les dictionnaires et les niveaux
+        run: python3 generer.py 1000 node_modules/an-array-of-french-words/index.json
+      - name: Enregistrer les fichiers dans le dépôt
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git rm -f --ignore-unmatch mots.txt
+          git add mots_fr.txt mots_en.txt niveaux.json
+          git commit -m "Dictionnaires et niveaux générés" || echo "Rien de nouveau"
+          git push
