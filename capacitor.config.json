@@ -1,6 +1,9 @@
 {
-  "appId": "com.samstechhouse.maitredesmots",
-  "appName": "Maître des Mots",
+  "appId": "com.samstechhouse.bestwordsmaster",
+  "appName": "Best Words Master 2027",
   "webDir": "www",
-  "server": { "androidScheme": "https" }
+  "backgroundColor": "#000000",
+  "android": {
+    "allowMixedContent": false
+  }
 }
