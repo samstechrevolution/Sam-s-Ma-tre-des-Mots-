@@ -1,67 +1,134 @@
-name: Construire l'APK (Maître des Mots)
+name: Construire l'APK de test
+
+# Ce fichier est identique pour tous tes jeux : tu n'as rien à y changer.
+# Le nom et l'identifiant de l'appli viennent de capacitor.config.json ; l'icône vient de icon.png.
+
 on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      type:
+        description: "debug = APK à installer pour tester | release = fichier .aab signé pour le Play Store"
+        type: choice
+        options: [debug, release]
+        default: debug
+
 permissions:
   contents: write
-env:
-  # Identifiant d'application AdMob. Celui-ci est un identifiant de TEST de Google.
-  # Remplace-le par le tien (ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy) avant la publication.
-  ADMOB_APP_ID: ca-app-pub-3940256099942544~3347511713
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - name: Vérifier que les dictionnaires existent
+          java-version: 21
+
+      # Tout le contenu du dépôt (sauf les fichiers techniques) est copié dans l'application
+      - name: Préparer le jeu
         run: |
-          test -f mots_fr.txt && test -f niveaux.json || { echo "Dictionnaires manquants : lance d'abord 'Générer les mots et les niveaux'"; exit 1; }
+          rm -rf www assets_icones && mkdir www assets_icones
+          rsync -a --exclude='.git' --exclude='.github' --exclude='android' --exclude='node_modules' --exclude='www' --exclude='assets_icones' --exclude='package*.json' --exclude='capacitor.config.json' --exclude='generer.py' --exclude='dico.yml' --exclude='*.md' ./ www/
+          test -f www/index.html || (echo "ERREUR : index.html introuvable à la racine du dépôt" && exit 1)
+          echo "Fichiers dans www :" && ls www
+
+      # UNE SEULE image d'icône suffit : icon.png (carrée, 1024 x 1024 de préférence)
+      - name: Fabriquer toutes les icônes à partir de icon.png
+        continue-on-error: true
+        run: |
+          if [ ! -f icon.png ]; then echo "Pas de icon.png : icône Android par défaut"; exit 0; fi
+          pip install pillow -q
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('icon.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)
+          im.save('assets_icones/icon-only.png')
+          coins = [im.getpixel(p) for p in ((2, 2), (1021, 2), (2, 1021), (1021, 1021))]
+          fond = tuple(sum(c[i] for c in coins) // 4 for i in range(3)) + (255,)
+          Image.new('RGBA', (1024, 1024), fond).save('assets_icones/icon-background.png')
+          av = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          t = int(1024 * 0.62)
+          petit = im.resize((t, t), Image.LANCZOS)
+          av.paste(petit, ((1024 - t) // 2, (1024 - t) // 2), petit)
+          av.save('assets_icones/icon-foreground.png')
+          im.convert('RGB').resize((512, 512), Image.LANCZOS).save('assets_icones/icone-play-store-512.png')
+          PY
+
       - name: Installer Capacitor
         run: npm install
-      - name: Préparer le jeu et les icônes
-        run: |
-          mkdir -p www assets
-          cp *.html mots_fr.txt niveaux.json icon-192.png www/
-          cp mots_en.txt www/ || true
-          cp icon-1024.png assets/icon-only.png
-          cp icon-foreground.png assets/icon-foreground.png
-          cp icon-background.png assets/icon-background.png
+
       - name: Créer le projet Android
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+
       - name: Générer les icônes Android
         continue-on-error: true
-        run: npx @capacitor/assets generate --android
+        run: |
+          if [ -f assets_icones/icon-only.png ]; then npx @capacitor/assets generate --android --assetPath assets_icones; else echo "Pas d'icône : icône par défaut"; fi
+
       - name: Copier le jeu dans Android
         run: npx cap sync android
-      - name: Verrouiller en portrait et déclarer AdMob
+
+      - name: Verrouiller en portrait
         run: |
-          python3 - <<'PY'
-          import os, re
-          p='android/app/src/main/AndroidManifest.xml'
-          s=open(p,encoding='utf-8').read()
-          s=re.sub(r'<activity',r'<activity android:screenOrientation="portrait"',s,count=1)
-          if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
-              meta='<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>' % os.environ['ADMOB_APP_ID']
-              s=s.replace('</application>',meta+'</application>',1)
-          open(p,'w',encoding='utf-8').write(s)
-          PY
-      - name: Construire l'APK
-        working-directory: android
-        run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'screenOrientation' "$M" || sed -i 's/<activity /<activity android:screenOrientation="portrait" /' "$M"
+
+      - name: Construire l'APK (test)
+        if: ${{ inputs.type != 'release' }}
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Construire le fichier Play Store (.aab)
+        if: ${{ inputs.type == 'release' }}
+        run: cd android && chmod +x gradlew && ./gradlew bundleRelease
+
+      - name: Signer le fichier .aab
+        id: signer
+        if: ${{ inputs.type == 'release' }}
+        uses: r0adkll/sign-android-release@v1
         with:
-          name: maitre-des-mots-apk
+          releaseDirectory: android/app/build/outputs/bundle/release
+          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
+
+      - name: Récupérer l'APK de test
+        if: ${{ inputs.type != 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: APK-test
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Publier dans les Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk MaitreDesMots-test.apk
-          gh release delete dernier-test --yes --cleanup-tag || true
-          gh release create dernier-test MaitreDesMots-test.apk --title "APK de test" --notes "Version de test installable sur Android." --prerelease
+        if: ${{ inputs.type != 'release' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: APK de test n° ${{ github.run_number }}
+          prerelease: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Récupérer le fichier pour le Play Store
+        if: ${{ inputs.type == 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fichier-Play-Store-AAB
+          path: ${{ steps.signer.outputs.signedReleaseFile }}
+
+      - name: Icône 512 pour la fiche Play Store
+        if: ${{ inputs.type == 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Icone-Play-Store-512
+          path: assets_icones/icone-play-store-512.png
+          if-no-files-found: ignore
